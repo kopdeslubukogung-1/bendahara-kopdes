@@ -13,8 +13,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
-    "types": ["node"]
+    "noEmit": true
   },
   "include": ["api/**/*.ts", "backend/**/*.ts"],
   "exclude": ["node_modules", "app", "public"]
