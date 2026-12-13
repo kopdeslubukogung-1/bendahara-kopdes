@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../ui/core/responsive_shell.dart';
+import '../../ui/features/audit/views/audit_screen.dart';
 import '../../ui/features/auth/view_models/auth_controller.dart';
 import '../../ui/features/auth/views/force_change_password_screen.dart';
 import '../../ui/features/auth/views/login_screen.dart';
 import '../../ui/features/auth/views/security_settings_screen.dart';
 import '../../ui/features/auth/views/setup_pin_screen.dart';
+import '../../ui/features/dashboard/views/dashboard_screen.dart';
+import '../../ui/features/manage/views/manage_screen.dart';
+import '../../ui/features/periods/views/periods_screen.dart';
+import '../../ui/features/reports/views/reports_screen.dart';
+import '../../ui/features/transactions/views/transactions_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -48,7 +54,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return '/';
       }
 
-      // Role guards
       if (loc.startsWith('/manage') && !user.role.canManageUsers) {
         return '/';
       }
@@ -88,45 +93,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Ringkasan Kas',
-              subtitle: 'Modul Dashboard & Ringkasan Kas Tunai (Tahap 4)',
-            ),
+            builder: (context, state) => const DashboardScreen(),
           ),
           GoRoute(
             path: '/transactions',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Transaksi Kas',
-              subtitle: 'Daftar Detail, Input Kas, Void & Draft Lokal (Tahap 4)',
-            ),
+            builder: (context, state) => const TransactionsScreen(),
           ),
           GoRoute(
             path: '/reports',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Laporan Buku Kas Umum',
-              subtitle: 'Rekap Bulanan & Ekspor PDF/CSV (Tahap 4)',
-            ),
+            builder: (context, state) => const ReportsScreen(),
           ),
           GoRoute(
             path: '/periods',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Periode & Kunci Bulan',
-              subtitle: 'Kunci Bulan & Permintaan Buka Kunci (Tahap 4)',
-            ),
+            builder: (context, state) => const PeriodsScreen(),
           ),
           GoRoute(
             path: '/audit',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Audit & Integritas',
-              subtitle: 'Audit Log, Verifikasi Hash-Chain & Catatan Pengawas (Tahap 4)',
-            ),
+            builder: (context, state) => const AuditScreen(),
           ),
           GoRoute(
             path: '/manage',
-            builder: (context, state) => const _StagePlaceholder(
-              title: 'Kelola Sistem (Master)',
-              subtitle: 'Manajemen Akun User & Kategori Kas (Tahap 4)',
-            ),
+            builder: (context, state) => const ManageScreen(),
           ),
           GoRoute(
             path: '/security',
@@ -137,23 +124,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _StagePlaceholder extends StatelessWidget {
-  const _StagePlaceholder({required this.title, required this.subtitle});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(subtitle, textAlign: TextAlign.center),
-        ),
-      ),
-    );
-  }
-}
