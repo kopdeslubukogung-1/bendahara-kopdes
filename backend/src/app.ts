@@ -1,7 +1,14 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { getAllowedOrigins } from './config/env.js';
+import { ErrorCodes } from './core/errors/error-codes.js';
+import { globalErrorHandler } from './core/errors/error-handler.js';
+import { clientMetaMiddleware } from './core/middleware/client-meta.js';
+import type { AppVariables } from './core/types.js';
+import { ok } from './core/utils/response.js';
 
-export const app = new Hono().basePath('/api/v1');
+export const app = new Hono<{ Variables: AppVariables }>().basePath('/api/v1');
 
 app.use(
   '*',
@@ -13,14 +20,36 @@ app.use(
   }),
 );
 
-app.get('/health', (c) => {
-  return c.json({
-    ok: true,
-    data: {
-      status: 'ok',
-      service: 'bendahara-kopdes-api',
-      timestamp: new Date().toISOString(),
+app.use(
+  '*',
+  cors({
+    origin: (origin) => {
+      if (!origin) return '';
+      const allowed = getAllowedOrigins();
+      return allowed.includes(origin) ? origin : '';
     },
+    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Transaction-Pin',
+      'X-Idempotency-Key',
+      'X-Device-Name',
+      'X-Platform',
+    ],
+    maxAge: 600,
+  }),
+);
+
+app.use('*', clientMetaMiddleware);
+
+app.onError(globalErrorHandler);
+
+app.get('/health', (c) => {
+  return ok(c, {
+    status: 'ok',
+    service: 'bendahara-kopdes-api',
+    timestamp: new Date().toISOString(),
   });
 });
 
@@ -29,7 +58,7 @@ app.notFound((c) => {
     {
       ok: false,
       error: {
-        code: 'RESOURCE_NOT_FOUND',
+        code: ErrorCodes.RESOURCE_NOT_FOUND,
         message: 'Endpoint tidak ditemukan.',
       },
     },
