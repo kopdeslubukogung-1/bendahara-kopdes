@@ -1,0 +1,42 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+
+# Vercel local link metadata
+.vercel/
+
+# Node / Backend
+node_modules/
+npm-debug.log*
+backend/dist/
+backend/.drizzle/
+
+# Flutter / Dart
+app/.dart_tool/
+app/.packages
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/local.properties
+app/android/.gradle/
+app/android/app/debug/
+app/android/app/profile/
+app/android/app/release/
+app/ios/Flutter/ephemeral/
+app/web/flutter_bootstrap.js
+
+# Built web bundle for Vercel Pola B (assembled in CI)
+public/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*.log
+*.iml
