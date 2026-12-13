@@ -7,6 +7,14 @@ import { globalErrorHandler } from './core/errors/error-handler.js';
 import { clientMetaMiddleware } from './core/middleware/client-meta.js';
 import type { AppVariables } from './core/types.js';
 import { ok } from './core/utils/response.js';
+import { auditRoutes } from './modules/audit/audit.routes.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { cashAccountsRoutes } from './modules/cash-accounts/cash-accounts.routes.js';
+import { categoriesRoutes } from './modules/categories/categories.routes.js';
+import { periodsRoutes } from './modules/periods/periods.routes.js';
+import { reportsRoutes } from './modules/reports/reports.routes.js';
+import { transactionsRoutes } from './modules/transactions/transactions.routes.js';
+import { usersRoutes } from './modules/users/users.routes.js';
 
 export const app = new Hono<{ Variables: AppVariables }>().basePath('/api/v1');
 
@@ -52,6 +60,15 @@ app.get('/health', (c) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.route('/auth', authRoutes);
+app.route('/users', usersRoutes);
+app.route('/cash-accounts', cashAccountsRoutes);
+app.route('/categories', categoriesRoutes);
+app.route('/transactions', transactionsRoutes);
+app.route('/periods', periodsRoutes);
+app.route('/audit', auditRoutes);
+app.route('/reports', reportsRoutes);
 
 app.notFound((c) => {
   return c.json(
