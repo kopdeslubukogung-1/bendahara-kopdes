@@ -1,10 +1,10 @@
 import 'dotenv/config';
 import { defineConfig } from 'drizzle-kit';
 
-const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error('DATABASE_URL_UNPOOLED atau DATABASE_URL wajib diisi di .env');
-}
+const connectionString =
+  process.env.DATABASE_URL_UNPOOLED ??
+  process.env.DATABASE_URL ??
+  'postgresql://placeholder:placeholder@localhost:5432/placeholder';
 
 export default defineConfig({
   dialect: 'postgresql',

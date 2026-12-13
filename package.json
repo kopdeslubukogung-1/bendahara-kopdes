@@ -7,12 +7,12 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "node scripts/ensure-public.mjs",
+    "build": "node scripts/vercel-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate --config=backend/drizzle.config.ts",
-    "db:migrate": "drizzle-kit migrate --config=backend/drizzle.config.ts",
+    "db:migrate": "tsx backend/src/db/migrate.ts",
     "db:push": "drizzle-kit push --config=backend/drizzle.config.ts",
     "db:seed": "tsx backend/src/db/seed.ts"
   },
