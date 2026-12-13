@@ -1,0 +1,88 @@
+name: Build & Publish Deploy Branch
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-branch
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Backend TypeCheck
+        run: npm run typecheck
+
+      - name: Backend Tests
+        run: npm test
+
+      - name: Check if Flutter app exists
+        id: check_flutter
+        run: |
+          if [ -f "app/pubspec.yaml" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Flutter 3.47.7
+        if: steps.check_flutter.outputs.exists == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+
+      - name: Verify & Build Flutter Web
+        if: steps.check_flutter.outputs.exists == 'true'
+        working-directory: app
+        run: |
+          flutter pub get
+          dart analyze --fatal-infos --fatal-warnings
+          flutter test
+          flutter build web --release --dart-define=API_BASE_URL=/api/v1
+
+      - name: Assemble public/ output
+        run: |
+          rm -rf public
+          if [ "${{ steps.check_flutter.outputs.exists }}" = "true" ]; then
+            mkdir -p public
+            cp -R app/build/web/. public/
+          else
+            node scripts/ensure-public.mjs
+          fi
+
+      - name: Publish clean bundle to deploy branch
+        run: |
+          STAGE_DIR=$(mktemp -d)
+          cp -R api backend scripts public "$STAGE_DIR/"
+          cp package.json package-lock.json tsconfig.json vercel.json "$STAGE_DIR/"
+
+          cd "$STAGE_DIR"
+          git init -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "deploy: build from ${{ github.sha }}"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push origin deploy --force

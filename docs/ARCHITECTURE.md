@@ -53,7 +53,7 @@ Bendahara-kopdes/
 │   └── workflows/
 │       └── deploy-branch.yml     # Build Flutter Web + typecheck/test Backend -> push ke branch `deploy`
 ├── api/
-│   └── [[...route]].ts           # Entrypoint Vercel Serverless meneruskan /api/* ke Hono app
+│   └── index.ts                  # Entrypoint Vercel Serverless meneruskan /api/* ke Hono app
 ├── backend/
 │   ├── src/
 │   │   ├── app.ts                # Registrasi middleware global & mount semua module routes
@@ -330,7 +330,7 @@ Saat ada push ke branch `main`:
    - Di Dashboard Vercel (*Project Settings → Git → Production Branch*), atur Production Branch ke **`deploy`**.
    - Setiap branch `deploy` diperbarui, Vercel langsung men-deploy otomatis dalam ~15 detik tanpa perlu memasang Flutter SDK di server Vercel.
 5. **Routing `vercel.json` (Pola B):**
-   - `/api/(.*)` → Serverless Function `api/[[...route]].ts`
+   - `/api/(.*)` → Serverless Function `api/index.ts`
    - `/(.*)` → Static SPA `public/` (fallback `index.html` untuk GoRouter Flutter Web)
 
 ---
