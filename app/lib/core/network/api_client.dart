@@ -51,9 +51,13 @@ class ApiClient {
   ) async {
     final skipAuth = options.extra['skipAuth'] == true;
     if (!skipAuth) {
-      final tokens = await tokenStorage.readTokens();
-      if (tokens != null) {
-        options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+      try {
+        final tokens = await tokenStorage.readTokens();
+        if (tokens != null) {
+          options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+        }
+      } catch (_) {
+        // Proceed without token so server returns clean 401 AUTH_TOKEN_INVALID
       }
     }
     handler.next(options);

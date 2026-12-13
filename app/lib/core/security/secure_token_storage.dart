@@ -22,39 +22,67 @@ class SecureTokenStorage {
             );
 
   final FlutterSecureStorage _storage;
+  StoredTokens? _memoryCache;
 
-  static const _keyAccessToken = 'bk_access_token';
-  static const _keyRefreshToken = 'bk_refresh_token';
+  // Single atomic key prevents concurrent WebCrypto key-generation race on Flutter Web.
+  static const _keyTokensBundle = 'bk_tokens_v2';
   static const _keyBiometricEnabled = 'bk_biometric_enabled';
   static const _keyOfflineDrafts = 'bk_offline_drafts_v1';
   static const _keySummaryCache = 'bk_summary_cache_v1';
 
   Future<void> saveTokens(StoredTokens tokens) async {
-    await Future.wait([
-      _storage.write(key: _keyAccessToken, value: tokens.accessToken),
-      _storage.write(key: _keyRefreshToken, value: tokens.refreshToken),
-    ]);
+    _memoryCache = tokens;
+    final payload = jsonEncode({
+      'accessToken': tokens.accessToken,
+      'refreshToken': tokens.refreshToken,
+    });
+    await _storage.write(key: _keyTokensBundle, value: payload);
   }
 
   Future<StoredTokens?> readTokens() async {
-    final access = await _storage.read(key: _keyAccessToken);
-    final refresh = await _storage.read(key: _keyRefreshToken);
-    if (access == null || access.isEmpty || refresh == null || refresh.isEmpty) {
+    if (_memoryCache != null) {
+      return _memoryCache;
+    }
+
+    try {
+      final raw = await _storage.read(key: _keyTokensBundle);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return null;
+      final access = decoded['accessToken'] as String?;
+      final refresh = decoded['refreshToken'] as String?;
+      if (access == null ||
+          access.isEmpty ||
+          refresh == null ||
+          refresh.isEmpty) {
+        return null;
+      }
+      final tokens = StoredTokens(accessToken: access, refreshToken: refresh);
+      _memoryCache = tokens;
+      return tokens;
+    } catch (_) {
+      // Self-heal corrupted storage / WebCrypto DOMException cleanly
+      await clearTokens();
       return null;
     }
-    return StoredTokens(accessToken: access, refreshToken: refresh);
   }
 
   Future<void> clearTokens() async {
-    await Future.wait([
-      _storage.delete(key: _keyAccessToken),
-      _storage.delete(key: _keyRefreshToken),
-    ]);
+    _memoryCache = null;
+    try {
+      await _storage.delete(key: _keyTokensBundle);
+    } catch (_) {
+      // Ignore storage cleanup error
+    }
   }
 
   Future<bool> isBiometricEnabled() async {
-    final raw = await _storage.read(key: _keyBiometricEnabled);
-    return raw == 'true';
+    try {
+      final raw = await _storage.read(key: _keyBiometricEnabled);
+      return raw == 'true';
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setBiometricEnabled(bool enabled) async {
@@ -65,14 +93,18 @@ class SecureTokenStorage {
   }
 
   Future<List<Map<String, dynamic>>> readOfflineDrafts() async {
-    final raw = await _storage.read(key: _keyOfflineDrafts);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return [];
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    try {
+      final raw = await _storage.read(key: _keyOfflineDrafts);
+      if (raw == null || raw.isEmpty) return [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> writeOfflineDrafts(List<Map<String, dynamic>> drafts) async {
@@ -80,10 +112,14 @@ class SecureTokenStorage {
   }
 
   Future<Map<String, dynamic>?> readSummaryCache() async {
-    final raw = await _storage.read(key: _keySummaryCache);
-    if (raw == null || raw.isEmpty) return null;
-    final decoded = jsonDecode(raw);
-    return decoded is Map<String, dynamic> ? decoded : null;
+    try {
+      final raw = await _storage.read(key: _keySummaryCache);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> writeSummaryCache(Map<String, dynamic> data) async {
