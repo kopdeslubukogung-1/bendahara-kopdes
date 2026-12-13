@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../core/apk_download_banner.dart';
 import '../../../core/secure_screen_wrapper.dart';
 import '../view_models/auth_controller.dart';
 
@@ -67,7 +68,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Card(
                 child: Padding(
                   padding: const EdgeInsets.all(28),
                   child: Form(
@@ -205,6 +209,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 14),
+              const ApkDownloadCard(),
+                ],
               ),
             ),
           ),

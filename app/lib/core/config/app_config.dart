@@ -21,6 +21,11 @@ class AppConfig {
 
   static String get platformHeader => kIsWeb ? 'web' : 'android';
 
+  static const String androidApkDownloadUrl =
+      'https://github.com/kopdeslubukogung-1/bendahara-kopdes-releases/raw/main/apk/bendahara-kopdes-latest.apk';
+  static const String androidReleasesPageUrl =
+      'https://github.com/kopdeslubukogung-1/bendahara-kopdes-releases';
+
   static const Duration idleLockTimeout = Duration(minutes: 5);
   static const Duration backgroundLockTimeout = Duration(minutes: 2);
 }

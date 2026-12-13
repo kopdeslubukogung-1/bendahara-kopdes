@@ -5,6 +5,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/user_role.dart';
 import '../features/auth/view_models/auth_controller.dart';
+import 'apk_download_banner.dart';
 
 class NavItem {
   const NavItem({
@@ -206,6 +207,12 @@ class ResponsiveShell extends ConsumerWidget {
                   ),
                 )
                 .toList(),
+            trailing: const Expanded(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ApkDownloadCard(compact: true),
+              ),
+            ),
           ),
           const VerticalDivider(width: 1),
           Expanded(

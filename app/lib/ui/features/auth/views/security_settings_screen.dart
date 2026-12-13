@@ -6,6 +6,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../domain/models/auth_user.dart';
+import '../../../core/apk_download_banner.dart';
 import '../../../core/secure_screen_wrapper.dart';
 import '../view_models/auth_controller.dart';
 
@@ -248,6 +249,8 @@ class _SecuritySettingsScreenState
                     subtitle: Text('@${user.username} · ${user.role.label}'),
                   ),
                 ),
+              const SizedBox(height: 12),
+              const ApkDownloadCard(),
               const SizedBox(height: 12),
               Card(
                 child: Column(
